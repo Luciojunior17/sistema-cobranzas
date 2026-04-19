@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Clientes{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3">Clientes</h1>
+    {% if current_user.puede_editar() %}
+    <a href="{{ url_for('nuevo_cliente') }}" class="btn btn-primary">Nuevo cliente</a>
+    {% endif %}
+</div>
+
+<form method="GET" class="row g-2 mb-3">
+    <div class="col-md-6">
+        <input type="text" name="q" class="form-control" placeholder="Buscar por nombre o RUC" value="{{ busqueda }}">
+    </div>
+    <div class="col-md-auto">
+        <button class="btn btn-outline-secondary">Buscar</button>
+    </div>
+</form>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        {% if clientes %}
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>Nombre / Razón Social</th>
+                        <th>RUC</th>
+                        <th>Teléfono</th>
+                        <th>Valor mensual</th>
+                        <th>Vencimiento</th>
+                        <th>Estado</th>
+                        <th style="width: 280px;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cliente in clientes %}
+                    <tr>
+                        <td>{{ cliente.nombre_razon_social }}</td>
+                        <td>{{ cliente.ruc }}</td>
+                        <td>{{ cliente.telefono or '-' }}</td>
+                        <td>Gs. {{ "%.0f"|format(cliente.valor_mensual) }}</td>
+                        <td>Día {{ cliente.dia_vencimiento }}</td>
+                        <td>
+                            <span class="badge {% if cliente.estado == 'activo' %}bg-success{% else %}bg-secondary{% endif %}">
+                                {{ cliente.estado }}
+                            </span>
+                        </td>
+                        <td class="actions-cell">
+                            <a href="{{ url_for('detalle_cliente', cliente_id=cliente.id) }}" class="btn btn-sm btn-info">Historial</a>
+                            {% if current_user.puede_editar() %}
+                            <a href="{{ url_for('editar_cliente', cliente_id=cliente.id) }}" class="btn btn-sm btn-warning">Editar</a>
+                            <form method="POST" action="{{ url_for('eliminar_cliente', cliente_id=cliente.id) }}" class="d-inline"
+                                  onsubmit="return confirm('¿Deseas eliminar este cliente?')">
+                                <button class="btn btn-sm btn-danger">Eliminar</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p class="text-muted mb-0">No hay clientes registrados.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

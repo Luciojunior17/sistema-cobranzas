@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}{% if cliente %}Editar cliente{% else %}Nuevo cliente{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h1 class="h4 mb-4">{% if cliente %}Editar cliente{% else %}Nuevo cliente{% endif %}</h1>
+
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label">Nombre / Razón Social</label>
+                            <input type="text" name="nombre_razon_social" class="form-control"
+                                   value="{{ cliente.nombre_razon_social if cliente else '' }}" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">RUC</label>
+                            <input type="text" name="ruc" class="form-control"
+                                   value="{{ cliente.ruc if cliente else '' }}" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Teléfono</label>
+                            <input type="text" name="telefono" class="form-control"
+                                   value="{{ cliente.telefono if cliente else '' }}">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Correo electrónico</label>
+                            <input type="email" name="email" class="form-control"
+                                   value="{{ cliente.email if cliente else '' }}">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Día de vencimiento</label>
+                            <input type="number" name="dia_vencimiento" class="form-control" min="1" max="31"
+                                   value="{{ cliente.dia_vencimiento if cliente else '10' }}" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Dirección</label>
+                            <input type="text" name="direccion" class="form-control"
+                                   value="{{ cliente.direccion if cliente else '' }}">
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Valor mensual</label>
+                            <input type="number" step="0.01" name="valor_mensual" class="form-control"
+                                   value="{{ cliente.valor_mensual if cliente else '0' }}" required>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Estado</label>
+                            <select name="estado" class="form-select">
+                                <option value="activo" {% if cliente and cliente.estado == 'activo' %}selected{% endif %}>activo</option>
+                                <option value="inactivo" {% if cliente and cliente.estado == 'inactivo' %}selected{% endif %}>inactivo</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Observaciones</label>
+                            <textarea name="observaciones" class="form-control" rows="4">{{ cliente.observaciones if cliente else '' }}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 d-flex gap-2 flex-wrap">
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                        <a href="{{ url_for('clientes') }}" class="btn btn-secondary">Volver</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

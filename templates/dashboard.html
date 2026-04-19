@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Panel{% endblock %}
+
+{% block content %}
+<div class="hero-box mb-4">
+    <div>
+        <h1 class="h3 mb-1">{{ config_global.nombre_estudio if config_global else "Estudio Contable" }}</h1>
+        <p class="mb-0 text-muted">Panel general del sistema</p>
+    </div>
+    <span class="badge bg-dark">Competencia actual: {{ competencia_actual }}</span>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm card-kpi">
+            <div class="card-body">
+                <h6 class="text-muted">Clientes activos</h6>
+                <h2>{{ total_clientes_activos }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm card-kpi">
+            <div class="card-body">
+                <h6 class="text-muted">Pendiente total</h6>
+                <h2>Gs. {{ "%.0f"|format(total_pendiente) }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm card-kpi">
+            <div class="card-body">
+                <h6 class="text-muted">Cobrado total</h6>
+                <h2>Gs. {{ "%.0f"|format(total_pagado) }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm card-kpi">
+            <div class="card-body">
+                <h6 class="text-muted">Extras pendientes</h6>
+                <h2>Gs. {{ "%.0f"|format(total_extras_pendientes) }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="mb-3">Vencimientos de hoy</h5>
+                {% if vencimientos_hoy %}
+                    <ul class="list-group">
+                        {% for item in vencimientos_hoy %}
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{ item.cliente.nombre_razon_social }}</span>
+                            <strong>Gs. {{ "%.0f"|format(item.valor) }}</strong>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted mb-0">No hay mensualidades para hoy.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="mb-3">Extras con vencimiento hoy</h5>
+                {% if extras_hoy %}
+                    <ul class="list-group">
+                        {% for item in extras_hoy %}
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{ item.cliente.nombre_razon_social }} - {{ item.descripcion }}</span>
+                            <strong>Gs. {{ "%.0f"|format(item.valor) }}</strong>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted mb-0">No hay servicios extra para hoy.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="mb-3">Próximas mensualidades</h5>
+                {% if proximos_vencimientos %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>Vencimiento</th>
+                                <th>Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in proximos_vencimientos %}
+                            <tr>
+                                <td>{{ item.cliente.nombre_razon_social }}</td>
+                                <td>{{ item.fecha_vencimiento.strftime('%d/%m/%Y') }}</td>
+                                <td>Gs. {{ "%.0f"|format(item.valor) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">No hay registros.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="mb-3">Próximos servicios extra</h5>
+                {% if extras_por_vencer %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>Vencimiento</th>
+                                <th>Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in extras_por_vencer %}
+                            <tr>
+                                <td>{{ item.cliente.nombre_razon_social }}</td>
+                                <td>{{ item.fecha_vencimiento.strftime('%d/%m/%Y') }}</td>
+                                <td>Gs. {{ "%.0f"|format(item.valor) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">No hay registros.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

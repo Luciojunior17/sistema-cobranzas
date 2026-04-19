@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Notificaciones{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Notificaciones</h1>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        {% if notificaciones %}
+        <div class="list-group">
+            {% for item in notificaciones %}
+            <div class="list-group-item">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                    <div>
+                        <h6 class="mb-1">{{ item.titulo }}</h6>
+                        <p class="mb-1">{{ item.mensaje }}</p>
+                        <small class="text-muted">{{ item.creada_en.strftime('%d/%m/%Y %H:%M') }}</small>
+                    </div>
+
+                    {% if not item.leida %}
+                    <form method="POST" action="{{ url_for('marcar_notificacion_leida', notificacion_id=item.id) }}">
+                        <button class="btn btn-sm btn-primary">Marcar leída</button>
+                    </form>
+                    {% else %}
+                    <span class="badge bg-success">Leída</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No hay notificaciones.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

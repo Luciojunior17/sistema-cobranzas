@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Mensualidades{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h1 class="h3">Mensualidades</h1>
+    <a href="{{ url_for('exportar_mensualidades_excel', competencia=competencia) }}" class="btn btn-success">Exportar Excel</a>
+</div>
+
+{% if current_user.puede_editar() %}
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('generar_mensualidades') }}" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Competencia</label>
+                <input type="month" name="competencia" class="form-control" value="{{ competencia }}" required>
+            </div>
+            <div class="col-md-auto">
+                <button class="btn btn-primary">Generar mensualidades</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <form method="GET" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Competencia</label>
+                <input type="month" name="competencia" class="form-control" value="{{ competencia }}">
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Cliente</label>
+                <select name="cliente_id" class="form-select">
+                    <option value="">Todos</option>
+                    {% for cliente in clientes %}
+                    <option value="{{ cliente.id }}" {% if cliente_id == cliente.id|string %}selected{% endif %}>
+                        {{ cliente.nombre_razon_social }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Estado</label>
+                <select name="estado" class="form-select">
+                    <option value="">Todos</option>
+                    <option value="pendiente" {% if estado == 'pendiente' %}selected{% endif %}>pendiente</option>
+                    <option value="pagado" {% if estado == 'pagado' %}selected{% endif %}>pagado</option>
+                    <option value="atrasado" {% if estado == 'atrasado' %}selected{% endif %}>atrasado</option>
+                </select>
+            </div>
+
+            <div class="col-md-auto">
+                <button class="btn btn-outline-secondary">Filtrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><h6 class="text-muted">Total listado</h6><h5>Gs. {{ "%.0f"|format(total) }}</h5></div></div></div>
+    <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><h6 class="text-muted">Pagado</h6><h5>Gs. {{ "%.0f"|format(total_pagado) }}</h5></div></div></div>
+    <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><h6 class="text-muted">Pendiente / atrasado</h6><h5>Gs. {{ "%.0f"|format(total_pendiente) }}</h5></div></div></div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        {% if mensualidades %}
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Competencia</th>
+                        <th>Vencimiento</th>
+                        <th>Valor</th>
+                        <th>Estado</th>
+                        <th>Pago</th>
+                        <th style="width: 360px;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in mensualidades %}
+                    <tr>
+                        <td>{{ item.cliente.nombre_razon_social }}</td>
+                        <td>{{ item.competencia }}</td>
+                        <td>{{ item.fecha_vencimiento.strftime('%d/%m/%Y') }}</td>
+                        <td>Gs. {{ "%.0f"|format(item.valor) }}</td>
+                        <td>
+                            <span class="badge 
+                                {% if item.estado == 'pagado' %}bg-success
+                                {% elif item.estado == 'atrasado' %}bg-danger
+                                {% else %}bg-warning text-dark{% endif %}">
+                                {{ item.estado }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if item.fecha_pago %}
+                                {{ item.fecha_pago.strftime('%d/%m/%Y') }}<br>
+                                <small>{{ item.forma_pago or '' }}</small>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                       <td class="actions-cell">
+    <a href="{{ url_for('pdf_mensualidad', mensualidad_id=item.id) }}" class="btn btn-sm btn-secondary">PDF</a>
+    <a href="{{ url_for('whatsapp_mensualidad', mensualidad_id=item.id) }}" class="btn btn-sm btn-success">WhatsApp</a>
+
+    {% if current_user.puede_editar() %}
+        {% if item.estado != 'pagado' %}
+        <form method="POST" action="{{ url_for('pagar_mensualidad', mensualidad_id=item.id) }}" class="d-inline-flex gap-2 flex-wrap">
+            <select name="forma_pago" class="form-select form-select-sm" style="width: 140px;" required>
+                <option value="Efectivo">Efectivo</option>
+                <option value="Pix">Pix</option>
+                <option value="Transferencia">Transferencia</option>
+            </select>
+            <button class="btn btn-sm btn-primary">Marcar pagado</button>
+        </form>
+        {% else %}
+        <form method="POST" action="{{ url_for('revertir_mensualidad', mensualidad_id=item.id) }}" class="d-inline-block">
+            <button class="btn btn-sm btn-outline-danger">Revertir pago</button>
+        </form>
+        {% endif %}
+
+        <form method="POST"
+              action="{{ url_for('eliminar_mensualidad', mensualidad_id=item.id) }}"
+              class="d-inline-block"
+              onsubmit="return confirm('¿Deseas eliminar esta mensualidad?')">
+            <button class="btn btn-sm btn-danger">Eliminar</button>
+        </form>
+    {% endif %}
+</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p class="text-muted mb-0">No hay mensualidades para esta competencia.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

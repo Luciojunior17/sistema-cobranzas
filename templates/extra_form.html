@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}{% if extra %}Editar servicio extra{% else %}Nuevo servicio extra{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h1 class="h4 mb-4">{% if extra %}Editar servicio extra{% else %}Nuevo servicio extra{% endif %}</h1>
+
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Cliente</label>
+                            <select name="cliente_id" class="form-select" required>
+                                <option value="">Seleccionar...</option>
+                                {% for cliente in clientes %}
+                                <option value="{{ cliente.id }}"
+                                    {% if extra and extra.cliente_id == cliente.id %}selected{% endif %}>
+                                    {{ cliente.nombre_razon_social }} - {{ cliente.ruc }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Fecha del servicio</label>
+                            <input type="date" name="fecha_servicio" class="form-control"
+                                   value="{{ extra.fecha_servicio.strftime('%Y-%m-%d') if extra else '' }}" required>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Fecha de vencimiento</label>
+                            <input type="date" name="fecha_vencimiento" class="form-control"
+                                   value="{{ extra.fecha_vencimiento.strftime('%Y-%m-%d') if extra else '' }}" required>
+                        </div>
+
+                        <div class="col-md-8">
+                            <label class="form-label">Descripción</label>
+                            <input type="text" name="descripcion" class="form-control"
+                                   value="{{ extra.descripcion if extra else '' }}" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Valor</label>
+                            <input type="number" step="0.01" name="valor" class="form-control"
+                                   value="{{ extra.valor if extra else '' }}" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Estado</label>
+                            <select name="estado" class="form-select">
+                                <option value="pendiente" {% if extra and extra.estado == 'pendiente' %}selected{% endif %}>pendiente</option>
+                                <option value="pagado" {% if extra and extra.estado == 'pagado' %}selected{% endif %}>pagado</option>
+                                <option value="atrasado" {% if extra and extra.estado == 'atrasado' %}selected{% endif %}>atrasado</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Observación</label>
+                            <textarea name="observacion" class="form-control" rows="4">{{ extra.observacion if extra else '' }}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 d-flex gap-2 flex-wrap">
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                        <a href="{{ url_for('extras') }}" class="btn btn-secondary">Volver</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

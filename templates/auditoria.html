@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Auditoría{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Auditoría del sistema</h1>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        {% if registros %}
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Usuario</th>
+                        <th>Acción</th>
+                        <th>Detalle</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in registros %}
+                    <tr>
+                        <td>{{ item.fecha.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td>{{ item.usuario_nombre }}</td>
+                        <td>{{ item.accion }}</td>
+                        <td>{{ item.detalle or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No hay registros de auditoría.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Iniciar sesión{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5 col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="text-center mb-4">Iniciar sesión</h2>
+
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Correo electrónico</label>
+                        <input type="email" name="email" class="form-control" required value="admin@admin.com">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Contraseña</label>
+                        <input type="password" name="password" class="form-control" required value="123456">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Ingresar</button>
+                </form>
+
+                <hr>
+                <small class="text-muted">
+                    Usuario 1: admin@admin.com / 123456<br>
+                    Usuario 2: lari@admin.com / 123456
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

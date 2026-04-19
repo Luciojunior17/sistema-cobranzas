@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Buscar{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Resultados de búsqueda</h1>
+
+{% if q %}
+<p class="text-muted">Buscando por: <strong>{{ q }}</strong></p>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h5>Clientes</h5>
+        {% if clientes %}
+            <ul class="list-group">
+                {% for cliente in clientes %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>{{ cliente.nombre_razon_social }} - {{ cliente.ruc }}</span>
+                    <a href="{{ url_for('detalle_cliente', cliente_id=cliente.id) }}" class="btn btn-sm btn-info">Ver</a>
+                </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-muted mb-0">Sin resultados en clientes.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h5>Mensualidades</h5>
+        {% if mensualidades %}
+            <ul class="list-group">
+                {% for item in mensualidades %}
+                <li class="list-group-item">
+                    {{ item.cliente.nombre_razon_social }} - {{ item.competencia }} - {{ item.estado }} - Gs. {{ "%.0f"|format(item.valor) }}
+                </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-muted mb-0">Sin resultados en mensualidades.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h5>Servicios extra</h5>
+        {% if extras %}
+            <ul class="list-group">
+                {% for item in extras %}
+                <li class="list-group-item">
+                    {{ item.cliente.nombre_razon_social }} - {{ item.descripcion }} - {{ item.estado }} - Gs. {{ "%.0f"|format(item.valor) }}
+                </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-muted mb-0">Sin resultados en servicios extra.</p>
+        {% endif %}
+    </div>
+</div>
+{% else %}
+<p class="text-muted">Escribe algo en la búsqueda.</p>
+{% endif %}
+{% endblock %}

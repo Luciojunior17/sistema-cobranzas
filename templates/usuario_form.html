@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}{% if usuario %}Editar usuario{% else %}Nuevo usuario{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h1 class="h4 mb-4">{% if usuario %}Editar usuario{% else %}Nuevo usuario{% endif %}</h1>
+
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Nombre</label>
+                        <input type="text" name="nombre" class="form-control" value="{{ usuario.nombre if usuario else '' }}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Correo electrónico</label>
+                        <input type="email" name="email" class="form-control" value="{{ usuario.email if usuario else '' }}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Contraseña {% if usuario %}(dejar vacío para no cambiar){% endif %}</label>
+                        <input type="password" name="clave" class="form-control" {% if not usuario %}required{% endif %}>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Rol</label>
+                        <select name="rol" class="form-select">
+                            <option value="admin" {% if usuario and usuario.rol == 'admin' %}selected{% endif %}>admin</option>
+                            <option value="operador" {% if usuario and usuario.rol == 'operador' %}selected{% endif %}>operador</option>
+                            <option value="consulta" {% if usuario and usuario.rol == 'consulta' %}selected{% endif %}>consulta</option>
+                        </select>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input type="checkbox" name="activo" class="form-check-input" id="activo"
+                               {% if usuario and usuario.activo %}checked{% elif not usuario %}checked{% endif %}>
+                        <label class="form-check-label" for="activo">Usuario activo</label>
+                    </div>
+
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                        <a href="{{ url_for('usuarios') }}" class="btn btn-secondary">Volver</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

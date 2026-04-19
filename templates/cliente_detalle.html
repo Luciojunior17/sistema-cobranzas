@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Historial del cliente{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div>
+        <h1 class="h3 mb-1">{{ cliente.nombre_razon_social }}</h1>
+        <div class="text-muted">RUC: {{ cliente.ruc }}</div>
+    </div>
+    <a href="{{ url_for('clientes') }}" class="btn btn-secondary">Volver</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">Pendiente mensualidades</h6>
+                <h5>Gs. {{ "%.0f"|format(total_pendiente_mensualidades) }}</h5>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">Pendiente extras</h6>
+                <h5>Gs. {{ "%.0f"|format(total_pendiente_extras) }}</h5>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">Pagado mensualidades</h6>
+                <h5>Gs. {{ "%.0f"|format(total_pagado_mensualidades) }}</h5>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">Pagado extras</h6>
+                <h5>Gs. {{ "%.0f"|format(total_pagado_extras) }}</h5>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h4 class="h5 mb-3">Mensualidades</h4>
+        {% if mensualidades %}
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>Competencia</th>
+                        <th>Vencimiento</th>
+                        <th>Valor</th>
+                        <th>Estado</th>
+                        <th>Fecha pago</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in mensualidades %}
+                    <tr>
+                        <td>{{ item.competencia }}</td>
+                        <td>{{ item.fecha_vencimiento.strftime('%d/%m/%Y') }}</td>
+                        <td>Gs. {{ "%.0f"|format(item.valor) }}</td>
+                        <td>{{ item.estado }}</td>
+                        <td>{{ item.fecha_pago.strftime('%d/%m/%Y') if item.fecha_pago else '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No hay mensualidades registradas.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h4 class="h5 mb-3">Servicios extra</h4>
+        {% if extras %}
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>Descripción</th>
+                        <th>Fecha servicio</th>
+                        <th>Vencimiento</th>
+                        <th>Valor</th>
+                        <th>Estado</th>
+                        <th>Fecha pago</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in extras %}
+                    <tr>
+                        <td>{{ item.descripcion }}</td>
+                        <td>{{ item.fecha_servicio.strftime('%d/%m/%Y') }}</td>
+                        <td>{{ item.fecha_vencimiento.strftime('%d/%m/%Y') }}</td>
+                        <td>Gs. {{ "%.0f"|format(item.valor) }}</td>
+                        <td>{{ item.estado }}</td>
+                        <td>{{ item.fecha_pago.strftime('%d/%m/%Y') if item.fecha_pago else '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No hay servicios extra registrados.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

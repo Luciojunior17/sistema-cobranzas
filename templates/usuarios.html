@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Usuarios{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3">Usuarios</h1>
+    <a href="{{ url_for('nuevo_usuario') }}" class="btn btn-primary">Nuevo usuario</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        {% if usuarios %}
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Correo</th>
+                        <th>Rol</th>
+                        <th>Activo</th>
+                        <th>Reset</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for usuario in usuarios %}
+                    <tr>
+                        <td>{{ usuario.nombre }}</td>
+                        <td>{{ usuario.email }}</td>
+                        <td>{{ usuario.rol }}</td>
+                        <td>{{ "Sí" if usuario.activo else "No" }}</td>
+                        <td>
+                            {% if usuario.reset_token %}
+                                <a href="{{ url_for('reset_password', token=usuario.reset_token) }}" target="_blank">Link generado</a>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td class="actions-cell">
+                            <a href="{{ url_for('editar_usuario', usuario_id=usuario.id) }}" class="btn btn-sm btn-warning">Editar</a>
+                            <form method="POST" action="{{ url_for('reset_usuario', usuario_id=usuario.id) }}" class="d-inline-block">
+                                <button class="btn btn-sm btn-secondary">Generar reset</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No hay usuarios registrados.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
